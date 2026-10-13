@@ -60,7 +60,7 @@ if [ ! -f "$cache" ] || [ $(($(date +%s) - $(mtime "$cache"))) -gt 300 ]; then
 	token=$(get_token)
 	resp=$(curl -s --max-time 5 -H "Authorization: Bearer $token" -H "anthropic-beta: oauth-2025-04-20" \
 		"https://api.anthropic.com/api/oauth/usage")
-	echo "$resp" | jq -e '.extra_usage != null' >/dev/null 2>&1 && echo "$resp" >"$cache"
+	echo "$resp" | jq -e '(.five_hour.utilization // .extra_usage.utilization) != null' >/dev/null 2>&1 && echo "$resp" >"$cache"
 fi
 
 five_pct=$(jq -r '.five_hour.utilization | floor' "$cache" 2>/dev/null)
